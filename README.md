@@ -3,7 +3,7 @@
 Qian Peng and Peiwei Wu · December 22, 2026  
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Finite calculations](verify.py)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Finite calculations](verify.py) · [Lean 4 formalization](LpBallsLean_4K_verified.tar.gz)
 
 ## Results
 
@@ -57,3 +57,20 @@ python3 -O verify.py
 | Sensitivity | Small active sets, examples represented by multiplicities, and deliberately changed formulas that violate the intended inequalities. |
 
 A failed check raises an exception. Exact examples use integers and fractions. Some numerical diagnostics use floating point. The program checks selected finite consequences, including small examples outside the size assumptions of Theorem 3. The probability estimates, uniformity and work bounds have analytic proofs. The program does not run the full optimization algorithms or measure parallel arithmetic depth.
+
+## Lean 4 formal verification
+
+The archive [`LpBallsLean_4K_verified.tar.gz`](LpBallsLean_4K_verified.tar.gz) (SHA-256 `18d4cd97c9abe0a537fd923a9b633e2d319c4feeaf1085f71f0bd8b794fc5193`) contains the Lean 4.35.0 formalization `NonEuclideanLpParallelLean` (60 modules, 21,997 lines, 942 audited declarations including 666 theorems, and 45 native `rfl` specification locks in `SpecGate.lean` with 15/15 deliberate proposition mutations rejected in `negative_controls.py`). It compiles with zero `sorry`, zero custom axioms, zero `native_decide`, and standard axioms `[propext, Classical.choice, Quot.sound]` only, passing all four independent kernel checks: `lake --wfail build` (3,290 jobs, 0 errors, 0 warnings), `leanchecker` (60 modules), `leanchecker-paranoid` (60 modules), and Rust `nanoda_bin` (58,434 exported declarations, 0 errors).
+
+- **Proved 100% unconditionally (zero external hypotheses):** the smooth strictly convex lower-bound machinery and asymptotic lower limit in Eq. (1) for all $1 \le p \le \infty$ and $\alpha > 0$; both real-arithmetic moderate-accuracy query-round algorithms (regularized descent $S_p$ and Gaussian-smoothed local-ball acceleration with the $c_p$-weighted factor); the $5$-Lipschitz perspective extension Eq. (5) and midpoint ray-quadrature bridge across feasible value and interior subgradient interfaces; and the full two-sided dimension-exponent limit Eq. (1) for all $1 \le p \le \infty$ and $0 < \alpha \le 1/4$ under both oracle interfaces and both success guarantees (`theorem_1_unconditional_le_quarter`).
+- **Proved given the explicit `Prop` hypothesis `EuclideanFrameTheorem` (zero custom axioms):** the Section 2.2 Euclidean reduction (`high_accuracy_upper_of_frame`), the $c_p$-weighted Proposition 2 query-round envelope (`proposition_1_envelope`), and the full two-sided dimension-exponent limit Eq. (1) across all $1 \le p \le \infty$ and all $\alpha > 0$ (`theorem_1_full_limit`), isolating Appendix A's Euclidean Gaussian-frame algorithm as an explicit `Prop` parameter.
+- **Analytic in the manuscript (outside the Lean 4 package):** the internal proof of Appendix A, finite-precision sequential bit-work accounting ($W$), the uniform constant-factor and hypercube logarithmic refinements (Sections 2.3, 6.1, and 6.2), the superpolynomial width–depth theorem (W), the probability-simplex corollary (Corollary 5), the sharpened $\alpha \ge 1/4$ lower bounds (Theorem 6 / Section 7), and the Section 8 sampling-impossibility bounds.
+
+To verify the archived bundle on Linux with Lean 4.35.0 and the four kernel tools on `PATH`:
+
+```sh
+tar -xzf LpBallsLean_4K_verified.tar.gz
+cd NonEuclideanLpParallelLean
+sha256sum -c SHA256SUMS.txt
+bash check.sh
+```

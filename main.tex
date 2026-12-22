@@ -2186,6 +2186,37 @@ update, the sampling weights and the Gaussian estimates. Small
 instances can test identities outside the parameter range of
 Theorem~\ref{thm:finite}. They do not certify its probability bounds.
 
+\lead{Formal verification}
+The accompanying Lean~4.35.0 package \texttt{NonEuclideanLpParallelLean}
+(60 modules, 21,997 lines, 942 audited declarations including 666 theorems,
+and 45 native \texttt{rfl} specification locks with 15/15 mutation negative
+controls) machine-checks the real-arithmetic query-round backbone with zero
+\texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and only the
+standard Lean axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}), passing all four independent kernel checks
+(\texttt{lake --wfail build}, \texttt{leanchecker},
+\texttt{leanchecker-paranoid}, and Rust \texttt{nanoda\_bin} over 58,434
+exported declarations). Unconditionally (with zero external hypotheses), it
+formalizes the smooth strictly convex lower-bound machinery and asymptotic
+lower limit in~\eqref{main:1} for all $1\le p\le\infty$ and $\alpha>0$, both
+moderate-accuracy query-round algorithms (regularized descent and
+Gaussian-smoothed local-ball acceleration with the $c_p$-weighted factor in the
+local-ball depth), the $5$-Lipschitz perspective extension~\eqref{main:5} and
+midpoint ray-quadrature interface bridge, and the full two-sided
+dimension-exponent limit~\eqref{main:1} for all $1\le p\le\infty$ and
+$0<\alpha\le1/4$ across both oracle interfaces and both success guarantees.
+Given the explicit \texttt{Prop} hypothesis \texttt{EuclideanFrameTheorem}
+isolating Appendix~\ref{app:frame} (with zero custom axioms), it further
+formalizes the Section~\ref{sec:high} Euclidean reduction, the $c_p$-weighted
+Proposition~\ref{prop:upper} query-round envelope, and the full two-sided
+limit~\eqref{main:1} for all $1\le p\le\infty$ and all $\alpha>0$. The
+internal proof of Appendix~\ref{app:frame}, sequential bit-work accounting
+($W$), the uniform constant-factor and hypercube logarithmic refinements
+(Sections~\ref{sec:local}, \ref{sec:sharp}, and~\ref{sec:weights}), the
+superpolynomial width--depth theorem, the simplex corollary, the sharpened
+$\alpha\ge1/4$ lower bounds (Theorem~\ref{thm:levels}), and the
+Section~\ref{sec:scope} sampling limits remain analytic in the manuscript.
+
 \clearpage
 \appendix
 \section{The Euclidean high-accuracy bound}\label{app:frame}
