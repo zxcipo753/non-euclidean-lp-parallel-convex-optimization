@@ -1,0 +1,27 @@
+{
+  "title": "Parallel Convex Minimization on ℓₚ Balls",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-22",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "email": "qianpeng@student.unimelb.edu.au",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>We determine the dimension exponent of randomized parallel query complexity for minimizing a convex 1-Lipschitz function on the unit ℓₚ ball, with Lipschitz continuity measured in the same norm. Fix p and α &gt; 0 and take target error d<sup>−α</sup>. With sufficiently large fixed polynomial batch and work bounds, the exponent is min{2α, 1/2} for 1 ≤ p ≤ 2, min{pα, (1 + 2α)/3, 1/2} for 2 &lt; p &lt; ∞, and min{(1 + 2α)/3, 1/2} for p = ∞.</p><p>The intermediate lower bound uses sparse translations of a regularized support function. Resampling a signed location at fixed dual multipliers cancels a common increment. The bound allows arbitrary query centers and access to the entire objective on small neighborhoods. A multilevel construction gives a lower bound of order √(d log d) for every fixed α &gt; 1/4.</p><p>Feasible value queries alone or interior subgradient queries alone suffice for the upper bounds. A convex perspective extension permits both local Gaussian smoothing and a reduction to Euclidean minimization at high accuracy.</p>",
+  "keywords": [
+    "parallel convex optimization",
+    "adaptive query complexity",
+    "nonsmooth optimization",
+    "local oracles"
+  ]
+}
