@@ -1,13 +1,12 @@
 {
-  "title": "Parallel Convex Minimization on ℓₚ Balls",
+  "title": "Parallel Convex Minimization on \u2113\u209a Balls",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-22",
   "creators": [
     {
       "name": "Peng, Qian",
-      "email": "qianpeng@student.unimelb.edu.au",
       "orcid": "0009-0009-2486-2485",
       "affiliations": []
     },
@@ -17,11 +16,23 @@
       "affiliations": []
     }
   ],
-  "description": "<p>We determine the dimension exponent of randomized parallel query complexity for minimizing a convex 1-Lipschitz function on the unit ℓₚ ball, with Lipschitz continuity measured in the same norm. Fix p and α &gt; 0 and take target error d<sup>−α</sup>. With sufficiently large fixed polynomial batch and work bounds, the exponent is min{2α, 1/2} for 1 ≤ p ≤ 2, min{pα, (1 + 2α)/3, 1/2} for 2 &lt; p &lt; ∞, and min{(1 + 2α)/3, 1/2} for p = ∞.</p><p>The intermediate lower bound uses sparse translations of a regularized support function. Resampling a signed location at fixed dual multipliers cancels a common increment. The bound allows arbitrary query centers and access to the entire objective on small neighborhoods. A multilevel construction gives a lower bound of order √(d log d) for every fixed α &gt; 1/4.</p><p>Feasible value queries alone or interior subgradient queries alone suffice for the upper bounds. A convex perspective extension permits both local Gaussian smoothing and a reduction to Euclidean minimization at high accuracy.</p>",
+  "description": "<p>How many rounds of parallel queries suffice to minimize a convex 1-Lipschitz function on the unit \u2113<sub>p</sub> ball in its own norm? For randomized algorithms with sufficiently large polynomial batches and accuracy \u03b5 = d<sup>\u2212\u03b1</sup> (0 &lt; \u03b1 &lt; 1/4), we determine the exact round complexity up to constant factors uniformly across the entire range 1 \u2264 p \u2264 \u221e (including the hypercube p = \u221e, the probability simplex, and p varying with dimension d), together with the complete high-accuracy phase diagram across all p \u2208 [1, \u221e].</p><p><strong>Substantive Advances in v2.0.0:</strong> (1) Closed the remaining logarithmic gap on the \u2113<sub>\u221e</sub> hypercube, establishing uniform exact constant-factor round complexity for all 1 \u2264 p \u2264 \u221e in the moderate-accuracy regime 0 &lt; \u03b1 &lt; 1/4 (\u0398(\u03b5<sup>\u22122</sup> log d) for p = 1 and the simplex, \u0398<sub>p</sub>(\u03b5<sup>\u22122</sup>) for 1 &lt; p \u2264 2, \u0398<sub>p</sub>(min{\u03b5<sup>\u2212p</sup>, (d/(\u03b5<sup>2</sup> log d))<sup>1/3</sup>}) for 2 &lt; p &lt; \u221e, and exact matching cube rate); (2) Strengthened the batch-width versus round-matching theorem covering constant-accuracy hypercubes; (3) Proved sharp capability limits for compactly-supported sampling, predictable deletion, and common sampling distributions; (4) Complete 53-page manuscript with zero-warning Tectonic build and independent Python finite checks.</p>",
   "keywords": [
     "parallel convex optimization",
+    "non-Euclidean optimization",
+    "Lp balls",
     "adaptive query complexity",
-    "nonsmooth optimization",
-    "local oracles"
+    "oracle lower bounds",
+    "hypercube"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/non-euclidean-lp-parallel-convex-optimization",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
   ]
 }

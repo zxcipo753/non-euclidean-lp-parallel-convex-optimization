@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Finite checks for 'Parallel convex minimization on l_p balls'.
 
-Run from any directory, with no input or network dependency, under Python 3.8+.
+Run from any directory, with no input or network dependency.
 Exact certificates use fractions and integers. Floating point diagnostics are
 identified separately. No check depends on the Python assert optimization flag.
 Only finite identities, witnesses, constants and reduced examples are tested.
-Outputs are mixed diagnostic counts, including event and sample counts.
+Any diagnostic totals mix events and sampled quantities.
 The mathematical rates, uniformity and complexity arguments are analytic.
 The last two suites cover Euclidean calculations and independent stress tests.
 """
@@ -225,19 +225,26 @@ def coarse_order():
 
 
 def constants():
+    # The original unit columns allow these slightly stronger constants.
     check(F(1,48)-F(1,128)>F(1,100) and 2*F(1,48)**2==F(1,1152)
           and F(2**18,1152)-1>=1 and 513 < 2**16,
           "net radius and Hoeffding")
     check(F(1,2)**2/3==F(1,12) and F(1,2)/12==F(1,24),
           "fourth to first moment")
-    check(4*3*3<256 and 3<64, "conditional trace Markov")
+    # Section 4 also allows predictable deletion. Use the weaker constants
+    # for the entire argument, including (13) and the net in (14).
+    check((HALF-F(1,256**2))**2/6 > F(1,25)
+          and 2*(F(1,25)-F(1,50))**2==F(1,1250)
+          and F(2**18,1250)-1>=1 and F(1,50)-F(1,128)>F(1,100)
+          and (F(99,100)-F(1,16))*(1-F(2,10**6))>F(9,10),
+          "net and mean after predictable deletion")
+    check(544*9<2**14, "conditional trace Markov")
     check(2+F(1,16)<=3 and 3+F(1,16)+1<=5 and (3+5)*100==800,
           "two optimized residuals")
-    check(8*(38+2*800**2*256+25)<2**32
-          and (2**16)**2==2**32 and 4*2**16*16==2**22, "resampling constants")
-    check(3*F(3,4)**-1<16 and F(1,16)**2 < F(1,3), "two tail induction")
+    check(2**19*2**19==2**38, "resampling constants")
+
     check(F(15,16)*(1-F(2,10**6))>F(9,10) and
-          F(9,10)-F(5,128)>F(4,5), "final probe")
+          F(9,10)-F(5,128)>F(4,5), "unit columns and final probe")
     check((F(4,5)-F(2,128))/4-F(1,4096)-F(1,256)>F(1,8)
           and F(99,100)*16/8>1, "smooth global comparison")
     check(8*F(1,1024)<4 and 3*F(1,1024)<1 and
@@ -261,8 +268,7 @@ def constants():
     check(5*8*32<=2048 and F(1,64)+F(1,256)+F(1,64)<HALF
           and F(1,2)-F(1,32)>F(1,8) and F(1,4)-F(1,16)-F(1,64)>0,
           "upper error budgets")
-    check(2*F(1,10000)+6*F(1,1000)+F(1,64)+F(1,256)<F(1,2),
-          "simplex margin")
+
 
 
 def simulation_budgets():
@@ -477,11 +483,12 @@ def one_sided_scores():
                                  +dot(chi,chi)/B)
                 check(V<=bound,"conditional variance (22)")
                 vs[a]=V
+            signed_moments(z, vs, F(2,m))
             for j in [1,2,4,8]:
                 lhs=avg(abs(x-mean)**(2*j) for x in z.values())
                 rhs=avg(abs(x-mean)**j for x in z.values())**2+j*j*avg(
                     (abs(z[key]-mean)+F(2,m))**(2*j-2)*vs[key] for key in cols)
-                check(lhs<=rhs,"both tails from positive increments (23)")
+                check(lhs<=rhs,"auxiliary even-moment inequality")
             if max(map(abs,y))>1000:
                 check(max(z.values())-min(z.values())<=2, "arbitrary spike shielding")
             check(mean>=avg(wall(h,m,q1,old,t)[0] for h in cols.values()),
@@ -691,8 +698,8 @@ def multilevel():
     check(1+2*2*16==65 and 2*(HALF-F(5,16))**2==F(9,128)
           and 65 < F(27,10)**5 and 9*2-5==13 and 2**13>10,
           "quotient net (31)")
-    check(F(9,10)*(F(1,4)-F(1,16))>F(1,6) and
-          F(1,6)-F(5,256)-F(1,64)>F(1,10), "lower mean with equalities")
+    check(F(9,10)*(F(1,4)-F(1,16)-F(1,100))>F(3,20) and
+          F(3,20)-F(5,256)-F(1,64)>F(1,10), "lower mean with equalities")
     check(F(1,40)-F(1,256)-F(1,4096)>F(1,64)
           and F(2,4096)<F(1,1000) and F(2,256)<F(1,64),
           "level accuracy, moments and comparator")
@@ -717,13 +724,12 @@ def multilevel():
                 check(7*(G-1)<=F(K,8) and K<56*G, "log-log scale")
             else:
                 check(7*(G-1)<=(alpha-F(1,4))*D/2<7*G, "high-accuracy scale")
-            # With l <= 2^L and a_+ >= 2^(-12-(L+P)/2), P=log_2 min(p,k).
-            for P in ([0,2] if alpha==F(1,4) else [0,2,K]):
-                advantage=alpha*D-12-(L+P)/2-7*(G-1)-6
-                simplified=(alpha-F(1,4))*D+F(K,4)+F(11,2)-18-F(P,2)-7*(G-1)
-                check(advantage==simplified,"level power substitution")
-                if alpha>F(1,4) or e>=256:
-                    check(advantage>=1, "finite amplified gap")
+            # The stopped sum uses the same scale at every p.
+            advantage=alpha*D-12-L/2-7*(G-1)-6
+            simplified=(alpha-F(1,4))*D+F(K,4)+F(11,2)-18-7*(G-1)
+            check(advantage==simplified,"level power substitution")
+            if alpha>F(1,4) or e>=256:
+                check(advantage>=1, "finite amplified gap")
     # Exact states for (30). The columns are orthogonal Walsh vectors.
     # Take a full-dimensional instance by replicating each of 16 rows d/16 times.
     d=2**160
@@ -763,15 +769,372 @@ def multilevel():
             w=times(-ONE,H[j])
             check(inner(w,z)==1 and all(inner(w,H[b])==0 for b in range(N) if b!=j),
                   "level shift dual certificate")
-            scores.append((inner(w,z)-inner(w,w)/16-4*(rk+1)*t-F(1,64))/128**level)
+            # v=-h attains the attenuated optimum. Uniform amplitude
+            # .99 is a primal witness and h is orthogonal to every old column.
+            scores.append((inner(w,z)-F(1,100)-inner(w,w)/16-4*(rk+1)*t-F(1,64))/128**level)
         check(max(scores)==scores[0] and scores[0]>F(1,10*128**g)
               and all(v<scores[0] for v in scores[1:]),
               "later levels invisible")
 
 
 
+
+def signed_moments(values, variance, increment):
+    """First inequality of (23), using integers after clearing the root."""
+    center = avg(values.values())
+    for sign in (-1, 1):
+        y = {i: max(ZERO, sign * (z-center)) for i, z in values.items()}
+        for j in (2, 3, 4, 5, 8, 12, 16):
+            rem = avg(y[i]**j - j*(y[i]+increment)**(j-2)*variance[i] for i in y)
+            prev = avg(t**(j-1) for t in y.values())
+            check(rem <= 0 or rem**(j-1) <= prev**j, "power entropy (23)")
+
+
+def sharp_tradeoff():
+    """Dyadic examples for (W). D, H, E are log2 d, log2 Lambda, log2(1/eps)."""
+    check(544*9 < 2**14 and 8*(38 + 2*800**2*2**14 + 25) < 2**38,
+          "sampled rows and variance")
+    check(2*(4*2**19*16)**2 <= (2**26)**2 and
+          (2**26)**2 <= (2**22)**2*16**3, "two tails and loose row")
+    # exp(-1/2) < 2/3, exp(1/4) < 4/3.
+    check(1-F(2,3) > F(4,3)/16, "moment induction")
+    for p in (F(2), F(201,100), F(5,2), F(3), F(4), F(6), F(10), F(16)):
+        for H in (20, 64, 1000):
+            for frac in (ZERO, F(1,4), HALF, ONE, 2):
+                E = 4800
+                J = (p-2)*E*frac
+                D = H + 4*E + 3*J
+                Z = min(p*E, 2*E+J)
+                gamma = HALF - 1/p
+                b0 = (Z/2-E)/gamma if gamma else ZERO
+                N = Z - 400
+                B = min(N, b0)
+                M = D-B
+                # Q = 2^Lambda, actual k <= 64 Lambda.
+                L = H+6
+                check(all(z.denominator==1 for z in (D, Z, N, B, M)) and
+                      1+D+E <= 2**H and H <= D-4*E and 0 <= B <= N <= M and
+                      14+2**H+1+6*D <= 2**(L-1), "width and integral floors")
+                check(2*E <= Z <= (D-H)/2 and E+gamma*b0 == Z/2 and
+                      3*Z-2*E <= D-H and b0 <= Z, "tradeoff frontier")
+                # Use the uniform C_0=512 with the actual k bound.
+                check(M >= 18+N+L and N+26+(L-M)/2-B/p <= -7 and
+                      E+gamma*B-N/2-9 >= 4, "sharp finite parameters")
+    # Count alternating walks by their number of vertices on each side.
+    for m, b, n in ((3,2,2),(6,2,4),(8,4,7)):
+        for k in range(1,5):
+            l = (m+b-1)//b+k
+            for i in range(1,k+1):
+                for j in range(1,k+2-i):
+                    def falling(t, s):
+                        return math.prod(t-h for h in range(s))
+                    left = F(falling(m,i)*falling(n,j), b**(i+j-1))
+                    right = F(m,l)*falling(l,i)*falling(l,j)
+                    check(left <= right, "dense sign comparison (15)")
+    # The rational simplex chart and the two faces in each coordinate.
+    for n in (2,3,4,7):
+        for eps in (F(1,2), F(1,8192)):
+            rho = eps/100
+            h = rho/(4*n*n)
+            for signs in product((-1,1), repeat=n-1):
+                z = tuple(h*i for i in signs)
+                point = [rho/n+t for t in z+(-sum(z),)]
+                point[0] += 1-rho
+                check(sum(point)==1 and min(point) >= rho/(2*n), "simplex box slack")
+            check(F(200,10000)+F(9,200)+F(4,100)+F(1,100*n)+F(2,100)<HALF,
+                  "simplex support budget")
+
+
+def weight_checks():
+    """Exact one-coordinate tests of the history penalty and both updates."""
+    def score(y, h, history):
+        # For one coordinate, the penalty is the support of an interval.
+        ends = [h*w for w in history]
+        r = y-min(max(y,min(ends)),max(ends))
+        v = max(-ONE,min(ONE,8*r))
+        val = v*y-max(v*t for t in ends)-v*v/16
+        check(val == v*r-v*v/16 and val >= 0, "interval penalty")
+        return val
+    omitted = 0
+    eta = F(1,4)
+    for length in range(1,8):
+        paths = list(product((-1,1),repeat=length))
+        ends = []
+        for path in paths:
+            history = [ONE]
+            u = ZERO
+            for h in path:
+                u += h*history[-1]
+                history.append(history[-1]*(1+eta*h))
+            ends.append(history[-1])
+            check(eta*u == history[-1]-1, "multiplicative sum")
+            for y in (ZERO,F(-1,3),F(17,8)):
+                for h in (-1,1):
+                    z = score(y,h,history)
+                    prefix = score(y,h,history[:1+length//2])
+                    check(z<=prefix and z==score(-y,-h,history) and
+                          abs(z-score(y,-h,history))<=2*max(history),
+                          "history domination and symmetry")
+                    omitted += int(score(y,h,history[-1:])>prefix)
+        check(avg(ends)==1 and avg([v*v for v in ends])==(1+eta*eta)**length,
+              "weight moments")
+    check(omitted>0, "last weight alone breaks domination")
+    # A coordinate of a two-position group receives a lazy sign.
+    law = {0:ONE}
+    threshold = 3
+    for step in range(1,33):
+        nxt = Counter()
+        for x,prob in law.items():
+            for h,weight in ((-1,F(1,4)),(0,HALF),(1,F(1,4))):
+                nxt[x+h*(abs(x)<threshold)] += prob*weight
+        law = nxt
+        second = sum(x*x*v for x,v in law.items())
+        check(sum(law.values())==1 and max(map(abs,law))<=threshold and
+              threshold**2*(law[threshold]+law[-threshold])<=second<=F(step,2),
+              "stopped coordinate moment")
+    check(F(20,256**2)<F(1,200) and F(4097,2**17)<=F(1,16)
+          and F(3,4)<F(4,5)-F(5,128)
+          and (F(3,4)-F(1,128))/4-F(1,4096)-F(1,256)>F(1,8),
+          "weighted gap and probabilities")
+    for length in range(1,9):
+        maxima = []
+        for path in product((-1,1),repeat=length):
+            w = top = ONE
+            for sign in path:
+                w *= 1+eta*sign
+                top = max(top,w)
+            maxima.append(top*top)
+        check(avg(maxima) <= 4*(1+eta**2)**length, "maximal second moment")
+    weight_sizes()
+
+
+def cube_and_simplex():
+    """Integer cube parameters, simplex decoding and a hinge crossing a box."""
+    for dlog in (2048,4096,8192):
+        d = 2**dlog
+        # For Q=d^2 this power of two dominates log(10^6 (Q+1) d^6).
+        k = 8*dlog
+        check(14+1+8*dlog*F(7,10) < k, "cube width")
+        for elog in (dlog//16,dlog//8,dlog//5,dlog//4-40,dlog//4-4):
+            e2 = 2**(2*elog)
+            target = d*e2 // (k*2**120)
+            lo, hi = 0, d
+            while hi-lo > 1:
+                mid = (lo+hi)//2
+                if mid**3 <= target:
+                    lo = mid
+                else:
+                    hi = mid
+            n = lo
+            b = (2**26*n+e2-1)//e2
+            m = d//b
+            check(1 <= b <= n <= d and m >= b and
+                  n*n*2**66*k <= m and m>=2**18*n*k and b*e2 >= 2**26*n and
+                  (512*16)**2*n <= b*e2, "stopped cube hiding and accuracy")
+    # The constant-accuracy cube uses only the first hit at each coordinate.
+    for D,H in ((300,10),(414,12),(900,60)):
+        d,Lambda = 2**D,2**H
+        n=2**((D-H)//3-20)
+        b=32*n
+        m=d//b
+        check(b>n and m*b<=d and n*n*2**20*(64*Lambda)<=m
+              and F(b-n,b)>=F(95,100), "first-hit cube")
+    check(F(7,8)*(F(3,4)-F(1,128))-F(1,256)-F(1,256*4**3)>F(3,5)
+          and F(99,100)*F(3,5)>HALF, "constant-accuracy gap")
+    # A single group suffices for the pathwise invariant. Enumerate every
+    # equality pattern of four locations and all signs, including repeat hits.
+    n = 4
+    b = 32*n
+    for loc in product(range(n), repeat=n):
+        for signs in product((-1,1), repeat=n):
+            active = [1]*b
+            u = [0]*b
+            for j,(i,s) in enumerate(zip(loc, signs)):
+                check(sum(active)>=b-j, "mass before selection")
+                u[i] += active[i]*s
+                active[i]=0
+                check(u[i]==signs[loc.index(i)] and max(map(abs,u))<=1
+                      and 32*sum(active)>=31*b, "only the first hit contributes")
+    # Test polynomial and superpolynomial batch sizes.
+    # d=2**D, Lambda=2**H, eps=2**(-E), Q=2**Lambda, all p.
+    for D,H in ((512,12),(4096,16),(4096,512),(4096,3840)):
+        S = (D-H)//2
+        L = S-46
+        for E in (S//2, S//2+1, S//2+7, D//2, D):
+            G = 1+(E-S//2)//7
+            check(1+D+E <= 2**H and 14+1+6*D+2**H <= 2**(H+5),
+                  "high accuracy width")
+            check(0 <= L and L+3+F(H+6-D,2) <= -8 and G*2**L <= 2**(D-8)
+                  and -12-F(L,2)+7*(1-G) >= 7-E, "wide multilevel gap")
+    for n in (2,3,5):
+        center = (F(1,n),)*n
+        def decode(z):
+            w = z+(-sum(z),)
+            r = max(ONE, -n*min(w))
+            x = tuple(t+u/r for t,u in zip(center,w))
+            # f(x)=x_1-x_n has minimum -1 on the simplex.
+            f = x[0]-x[-1]
+            val = r*(4+f)
+            check(min(x)>=0 and sum(x)==1 and val-3 >= f+1 >= 0,
+                  "simplex extension and decoding")
+            return val
+        for z in product((F(-4), F(-1,n), ZERO, F(1,7), F(3)), repeat=n-1):
+            check(2*decode(times(HALF,z)) <= 4+decode(z),
+                  "simplex extension on rays")
+    # f(x)=(x_1-x_3-t)_+ at the barycenter. In the chart the argument
+    # is 2z_1+z_2-t. Compare face integrals with the area of its positive set.
+    h = F(1,14400)
+    def sq(x):
+        return max(ZERO,x)**2
+    for t in (i*h/4 for i in range(-14,15)):
+        prob = (sq(3*h-t)-sq(h-t)-sq(-h-t)+sq(-3*h-t))/(16*h*h)
+        for a,b in ((2,1),(1,2)):
+            def face(u):
+                return (sq(u+b*h-t)-sq(u-b*h-t))/(4*b*h)
+            check((face(a*h)-face(-a*h))/(2*h)==a*prob and 0<=prob<=1,
+                  "simplex face derivative")
+
+
+def compact_predictions():
+    """Exact one-dimensional integrals and finite prediction updates."""
+    # Closed interpolatory quadrature on a rational interval, exact through
+    # degree 14. These are integration weights, not sampling probabilities.
+    weights = []
+    grid = [F(i,14) for i in range(15)]
+    for x in grid:
+        coeff = [ONE]
+        for y in grid:
+            if y == x:
+                continue
+            c = [ZERO]*(len(coeff)+1)
+            for j,t in enumerate(coeff):
+                c[j] -= y*t/(x-y)
+                c[j+1] += t/(x-y)
+            coeff = c
+        weights.append(sum(t/(j+1) for j,t in enumerate(coeff)))
+    for j in range(15):
+        check(sum(w*x**j for x,w in zip(grid,weights))==F(1,j+1),
+              "integration rule")
+    c0 = 1 / sum(2*w*(1-(2*x-1)**2)**6 for x,w in zip(grid,weights))
+    check(1 < c0 < 2, "compact normalization")
+    def phi(x): return c0*max(0,1-x*x)**6
+    def dphi(x): return -12*c0*x*max(0,1-x*x)**5
+    for d,l in [(4,1),(32,8),(1024,16)]:
+        a = F(l,d)
+        normalizer = 1+2*a*F(2*d,1+2*d)
+        for h in map(F,[-2,-1,F(-1,8),0,F(1,1024),F(3,4),1,2]):
+            if h*h > l:
+                continue
+            mass = value = grad = ZERO
+            for y,w in zip(grid,weights):
+                x = h-1+2*y
+                tail = a/(1+abs(x))**2
+                proposal = (phi(x)+tail)/normalizer
+                numerator = phi(x-h)+tail
+                envelope = normalizer*numerator/(phi(x)+tail)
+                z = 2*w*proposal*envelope/numerator
+                mass += z*phi(x-h)
+                value += z*phi(x-h)*x*x
+                grad -= z*dphi(x-h)*x*x
+                check((phi(x-h)-phi(x))**2 <=
+                      2**40*(h*h+h**12/a)*(phi(x)+tail), "ratio integrand")
+            check((mass,value,grad)==(1,h*h+F(1,15),2*h),
+                  "translated mass, second moment and gradient")
+    # At the two endpoints the pure compact proposal loses support.
+    check(phi(1)==0 and phi(F(7,8))>0, "uncovered shift without the added density")
+    # Exact local linear solve on the interval V=[-1,1], including a face hit.
+    accepted = rejected = face = 0
+    for s in (F(1,2),F(1,4),F(1,8)):
+        lam = s*s
+        for x,v in product((F(i,8) for i in range(-8,9)),repeat=2):
+            for sign in (-1,1):
+                star = -sign
+                if 1+sign*x <= F(1,4):
+                    continue
+                w = max(-1,min(1,v-sign*s))
+                z = (1-lam)*x+lam*w
+                face += abs(w-v) < s
+                if sign*(x-z)>=lam/16:
+                    accepted += 1
+                else:
+                    rejected += 1
+                    chord = (1-lam/64)*w+(lam/64)*star
+                    check(abs(chord-v)>s and (star-v)**2-(star-w)**2>lam/2,
+                          "rejected prediction")
+    check(accepted*rejected*face>0, "local alternatives")
+    # Logarithms in base two, ignoring only the absolute scale constants.
+    for D in (240,480,960):
+        for H in (10,20,D//2,D-16):
+            for E in (0,F(D-H,4),F(D-H,2)):
+                A = H-D
+                step = (A-2*E)/3
+                check(12*(step+E)<=2*A and 3*step+2*E==A, "shift budgets (S)")
+                for beta in (ZERO,F(1,12),F(1,24),F(1,1000)):
+                    check(D*(F(1,12)-beta)-D*(HALF-beta)==F(-5*D,12),
+                          "twelfth norm of the prediction")
+
+
+def attenuation_checks():
+    """Retirement, resampling, and the cost of changing a group's amplitude."""
+    check(2*(F(1,100)-F(1,256**2))**2>F(1,6000)
+          and (HALF-F(1,256**2))**2/6>F(1,25)
+          and F(1,50)-F(1,128)>F(1,100), "retirement and interpolation")
+    # One group, two locations, q=1. The best attenuation is projection
+    # onto [.99,1], since the empty-slab support is coordinatewise monotone
+    # in absolute values. Include interior minimizers and coincident locations.
+    choices = list(product(range(2),(-1,1)))
+    interior = 0
+    for y in product((F(-3),F(-199,200),F(0),F(1,8),F(199,200),F(10)), repeat=2):
+        data = {}
+        for j,sign in choices:
+            u = min(ONE,max(F(99,100),sign*y[j]))
+            interior += F(99,100)<u<1
+            r = list(y)
+            r[j] -= u*sign
+            val,v,c,lam = wall(r,1,True)
+            check(sign*v[j]*(u-F(99,100))>=0 and sign*v[j]*(u-1)>=0,
+                  "attenuation saddle")
+            data[j,sign] = val,u,lam
+        for (j,sign),(k,t) in product(choices, repeat=2):
+            val,u,lam = data[j,sign]
+            def score(x):
+                b = soft(x,lam)
+                return x*b-b*b/16-lam*abs(b)
+            delta = score(y[k]-u*t)-score(y[k])-score(y[j]-u*sign)+score(y[j])
+            check(data[k,t][0]-val <= delta <= 2*(min(1,abs(y[j]))+min(1,abs(y[k]))),
+                  "same attenuation in a move")
+    check(interior>0, "interior attenuation tested")
+    check(wall((F(1),ZERO),1,True)[0] > wall((F(99,100),ZERO),1,True)[0],
+          "changing amplitude breaks cancellation at zero")
+    # Condition on locations, enumerate all signs of two groups and three
+    # columns. Compare the fourth Schatten moment on sampled rows, using
+    # threshold two so that the terminal sign is sometimes deleted.
+    strict = 0
+    for loc in product(range(2),repeat=6):
+        raw = masked = 0
+        for signs in product((-1,1),repeat=6):
+            rows = [[signs[j] if loc[j]==0 else 0 for j in range(i,i+3)] for i in (0,3)]
+            def trace4():
+                x,y = rows
+                return dot(x,x)**2 + dot(y,y)**2 + 2*dot(x,y)**2
+            raw += trace4()
+            for row in rows:
+                if abs(row[0]+row[1])>=2:
+                    row[2] = 0
+            masked += trace4()
+        check(masked <= raw, "predictable deletion at fixed locations")
+        strict += masked < raw
+    check(strict>0, "deletion changes the sampled trace")
+
+
 def main():
+    compact_predictions()
+    attenuation_checks()
     log_constants()
+    sharp_tradeoff()
+    cube_and_simplex()
+    weight_checks()
+    packing_checks()
     phase_checks()
     finite_exponents()
     coarse_order()
@@ -782,9 +1145,8 @@ def main():
     actual_columns()
     multilevel()
     upper_geometry()
-    for key,num in sorted(tests.items()):
-        print("%7d  %s"%(num,key))
-    print("Ball calculations, mixed diagnostic counts:",sum(tests.values()),"in",len(tests),"groups.",flush=True)
+    print("Ball identities, width tradeoff and simplex calculations completed.")
+
     engine_checks()
     stress_checks()
     print("PASS. Finite certificates and numerical diagnostics only. See the paper for proofs.")
@@ -792,7 +1154,7 @@ def main():
 
 def engine_checks():
     """Selected calculations adapted from the Euclidean
-    Peng-Wu verifier, SHA256 adda1076f7f5446da751c04a3aeef088072dacfb824a370af75c229cb7698169.
+    Peng-Wu paper on parallel minimization at the accuracy threshold.
     Includes three angular and 24 reciprocal lower-bound substitutions from
     the Euclidean paper, plus scalar obstruction examples for context.
     These supplementary tests play no role in the new lower bound.
@@ -1682,7 +2044,7 @@ def engine_checks():
                 )
 
             def target(self):
-                # Independent bisections for the benchmark and correct bin only.
+                # Independent bisections for the reference optimum and correct bin only.
                 pl, pu = FLOOR, CEIL
                 for _ in range(50):
                     p = (pl + pu) / 2
@@ -2111,7 +2473,8 @@ def engine_checks():
             counts["matrix_paths"] += 1
 
         def fourier_price(rng):
-            """Check the complete vector price against a second calculation of
+            """Check vector drift with the parent Q of (A.16), reduced weights
+            and a small two-node interpolant, against a second calculation of
             the tilted tangent and unreset marks in an oblique 2D chart.
             F(y)=y'Ky/2 - sum amp*cos(a'y+b). Its Hessian is positive by norm."""
             K = (1.38, 0.19, 1.17)
@@ -2183,12 +2546,14 @@ def engine_checks():
             U = inv(G)
             D = (1.71, 0.24, 1.19)
             V = inv(add(G, inv(D)))
-            Q = scale(sandwich(V, expm(add(scale(S, 1 / 32), V, -1))), 0.03)
+            B, L = 3.0, 9.0
+            zeta = 2.0**(-10)
+            Ae = add(scale(S, zeta*B*B/32), V, -zeta)
+            Q = scale(sandwich(V, expm(Ae)), zeta)
             old, G, b0, de, dq = evaluate(M, S)
             u = (rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0))
             uu = mv(inv(add(D, U)), u)
             v = times(uu, 1 / (1 + sqrt(1 + dot(u, uu))))
-            B, L = 3.0, 9.0
             w = times(mv(U, v), 1 / B)
             nextS = add(S, rank(w))
             check(eig(nextS)[1] < 0.5, "2D covariance")
@@ -2216,7 +2581,7 @@ def engine_checks():
                 (de, ew, "missing_square_detected"),
                 (dq, gw, "missing_mark_detected"),
             ):
-                if abs(drift1 - (drift0 - factor * dot(w, vec) / L)) > 1.0e-7:
+                if abs(drift1 - (drift0 - factor * dot(w, vec) / L)) > 1.0e-8:
                     counts[key] += 1
             counts["vector_drifts"] += 1
 
@@ -2312,8 +2677,7 @@ def engine_checks():
             and counts["single_probe_detected"],
             "mutation control",
         )
-        for key, val in sorted(worst.items()):
-            print("max %-28s %.9g" % (key, val))
+        print("Largest absolute drift discrepancy in the scalar test: %.3g" % worst["drift"])
 
 
     def phase_paths(rng, trials):
@@ -2609,10 +2973,7 @@ def engine_checks():
     chart_tests(20261222, 10)
     phase_paths(rng, 800)
     geometry(rng, 800)
-    for key in ("raw_pairs", "stencil_calls", "local_refinements", "price_refinements",
-                "value_runs", "gradient_runs", "finite angular bound", "exact reciprocal lower"):
-        print("%7d  %s" % (counts[key], key))
-    print("Euclidean suite, mixed diagnostic counts:", sum(counts.values()), "in",len(counts),"groups.")
+    print("Gaussian calculations and reduced trajectories completed.")
 
 
 def stress_checks():
@@ -2680,8 +3041,6 @@ def stress_checks():
                 values=[H, Q(2,3)*(max(0,H-beta)+beta+a)]
                 if p: values.append(max(2,p)*a)
                 expect(x==min(values)==point(p,a),'LP vertex vs upper and branch',p,a,x,b)
-                if p in PS and a in {a0,P4,Q(1,8),Q(1)}:
-                    print('p=%4s  alpha=%6s  optimum=%5s  support=%5s'%(name(p),a,x,b))
                 if beta<H:
                     expect((b==x)==(a<=a0),'first knot support',p,a,x,b)
                     expect((b==0)==(a>=P4),'second knot support',p,a,x,b)
@@ -2893,6 +3252,7 @@ def stress_checks():
                 V[h]=val
                 expect(val<=2*sum(chi(r,i)**2 for i in ij)+sum(chi(r,i)**2 for i in range(4)),
                        'resampled residual variance')
+            signed_moments({h:t[0] for h,t in vals.items()}, V, ONE)
             for j in (1,2,3,4,5,8):
                 a=sum(abs(v[0]-mu)**(2*j) for v in vals.values())/16
                 b=(sum(abs(v[0]-mu)**j for v in vals.values())/16)**2
@@ -3107,24 +3467,22 @@ def stress_checks():
         # later level. Check at the switch, where the margin is smallest.
         t=Q(1,256)
         for u in (Q(0),t):
-            switch=1+Q(1,6)-u
+            switch=1+Q(3,20)-u
             for h in (1,2,7,18,103):
                 for A in (0,switch-Q(1,10**8),switch,switch+Q(1,10**8),2,10**42):
-                    lower=max(Q(1,6)-u,A-1)-Q(1,64)-4*t
+                    lower=max(Q(3,20)-u,A-1)-Q(1,64)-4*t
                     upper=(2**h*(A+Q(1,16))+1)/128**h
                     expect(lower-upper>Q(1,20),'minimum cross-level margin')
-        for p in PS:
-            # l=2^((D-K)/2-11) exactly where d=2^D and k=2^K.
-            for K in (246,302,516):
-                D=2**(K-2)//2 # ln(10^6) + 7 D ln 2 lies between 2^(K-1) and 2^K
-                expect(50*(1<<K)<1300+7*D*69<1400+7*D*70<100*(1<<K),'level k')
-                ell=(D-K)//2-11
-                for a in (P4,P4+Q(1,10**6),Q(1),Q(15)):
-                    if a==P4 and not p: continue
-                    count=1+(K//56 if a==P4 else int((a-P4)*D/14))
-                    expect(ell+ilog(count)+1<=D-8,'level length vs dimension')
-                    loss=K if p is None else int(p).bit_length()
-                    expect(a*D-12-Q(ell+loss,2)-7*(count-1)-6>1,'multilevel gap at fixed powers')
+        # l=2^((D-K)/2-11) exactly where d=2^D and k=2^K.
+        for K in (246,302,516):
+            D=2**(K-2)//2 # ln(10^6) + 7 D ln 2 lies between 2^(K-1) and 2^K
+            expect(50*(1<<K)<1300+7*D*69<1400+7*D*70<100*(1<<K),'level k')
+            ell=(D-K)//2-11
+            for a in (P4,P4+Q(1,10**6),Q(1),Q(15)):
+                count=1+(K//56 if a==P4 else int((a-P4)*D/14))
+                expect(ell+ilog(count)+1<=D-8,'level length vs dimension')
+                loss=0  # levels restart the stopping rule for every p
+                expect(a*D-12-Q(ell+loss,2)-7*(count-1)-6>1,'multilevel gap at fixed powers')
 
     def run_suite():
         branch_grid()
@@ -3136,12 +3494,72 @@ def stress_checks():
         settlement()
         drift()
         levels()
-        print("Stress tests, including negative controls")
-        for lbl,num in sorted(hits.items()):
-            print('%6d  %s'%(num,lbl))
-        print("Stress suite, mixed diagnostic counts:", sum(hits.values()), "in", len(hits), "groups.")
+        print("Stress tests and negative controls completed.")
 
     run_suite()
+
+
+def packing_checks():
+    """A discrete noise law of mean infinity norm one, with unequal mixture weights."""
+    from itertools import combinations
+    d = 10
+    shifts = [tuple(5*int(i in I) for i in range(d)) for I in combinations(range(d), 2)]
+    check(len(shifts) > 4*d, "cube packing size")
+    laws = [{u: F(2, 3), (u[0]+3,)+u[1:]: F(1, 3)} for u in shifts]
+    proposal = Counter()
+    total = len(laws)*(len(laws)+1)//2
+    for j, law in enumerate(laws, 1):
+        for x, mass in law.items():
+            proposal[x] += j*mass/total
+    check(sum(proposal.values()) == 1, "common proposal")
+    def dist(x, u):
+        return max(abs(a-b) for a, b in zip(x, u))
+    costs = []
+    for u, law in zip(shifts, laws):
+        check(sum(p*dist(x, u) for x, p in law.items()) == 1, "noise bias")
+        check(all(dist(u, v) > 4 for v in shifts if v != u), "disjoint cubes")
+        mass = sum(p for x, p in proposal.items() if dist(x, u) <= 2)
+        cost = sum(p*p/proposal[x] for x, p in law.items())
+        check(mass*cost >= F(1, 4), "cube mass and likelihood moment")
+        costs.append(cost)
+    check(max(costs) > d, "reweighting obstruction")
+    # Flat shifts in Section 8. Correlated noise with a rare large outlier.
+    # Scale v by sqrt(d), taking d=4. The proposal is the exact mixture.
+    signs = list(product((-1,1),repeat=4))
+    noise = {(0,)*4:F(3,4), (1,)*4:F(1,5), (16,)*4:F(1,20)}
+    check(sum(w*max(z) for z,w in noise.items())==1, "correlated noise")
+    for r in (16,32,64):
+        joint = {}
+        proposal = Counter()
+        for v,z in product(signs,noise):
+            y = tuple(x+r*s//2 for x,s in zip(z,v))
+            joint[v,y] = noise[z]/len(signs)
+            proposal[y] += joint[v,y]
+        def event(v,y):
+            return dot(y,y)<=(8+r)**2 and dot(v,y)>=r
+        prob = sum(w for (v,y),w in joint.items() if event(v,y))
+        ref = sum(w for y,w in proposal.items() for v in signs if event(v,y))/len(signs)
+        moment = sum(len(signs)*w*w/proposal[y] for (_,y),w in joint.items())
+        check(prob>=HALF and prob*prob<=moment*ref and ref<prob,
+              "flat-shift event and joint likelihood")
+
+
+def weight_sizes():
+    """d=2^D, Lambda=2^H, Q=2^Lambda, eps=2^-E, C_A=64."""
+    for D in (512,2048,4096,8192):
+        for H in (16,D//2):
+            for E in (18,D//16,(D-H)//4):
+                J = D-4*E-H
+                check(J >= 0 and E >= 18 and D+E+1 <= 2**H and
+                      2*(15+6*D+2**H) <= 64*2**H, "weight width")
+                # D_* <= 1+log X, with X=2^J. exp(D_*/64) <= 2^(D_*/32).
+                factor = 1+J*F(7,10)
+                nmax = F(2**(2*E),2**43)*factor
+                second = 2**ceil(factor/32)
+                check(nmax*nmax * 2**20 * (64*2**H) * 8192*second <= 2**D,
+                      "weight hiding")
+                check(F(1600*second,2**D)+F(4,8192)+F(2,4096)<F(1,200),
+                      "weight exceptional probability")
 
 
 if __name__ == "__main__":
